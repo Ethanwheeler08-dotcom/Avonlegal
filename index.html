@@ -1538,7 +1538,7 @@ I would definitely recommend Avon for any of your legal needs.</p></div><div cla
 </script><script>
 (function() {
     var origin = "https://spiky-cause-208683.framer.app";
-    var allowed = ["https://spiky-cause-208683.framer.app/"];
+    var allowed = ["https://spiky-cause-208683.framer.app/", "https://spiky-cause-208683.framer.app/about", "https://spiky-cause-208683.framer.app/about.html", "https://spiky-cause-208683.framer.app/services", "https://spiky-cause-208683.framer.app/services.html", "https://spiky-cause-208683.framer.app/contact", "https://spiky-cause-208683.framer.app/contact.html", "https://spiky-cause-208683.framer.app/family-law", "https://spiky-cause-208683.framer.app/family-law.html", "https://spiky-cause-208683.framer.app/wills-estates", "https://spiky-cause-208683.framer.app/wills-estates.html", "https://spiky-cause-208683.framer.app/commercial-law", "https://spiky-cause-208683.framer.app/commercial-law.html", "https://spiky-cause-208683.framer.app/property-conveyancing", "https://spiky-cause-208683.framer.app/property-conveyancing.html", "https://spiky-cause-208683.framer.app/litigation-dispute-resolution", "https://spiky-cause-208683.framer.app/litigation-dispute-resolution.html", "https://spiky-cause-208683.framer.app/notary-public", "https://spiky-cause-208683.framer.app/notary-public.html", "https://spiky-cause-208683.framer.app/privacy-policy", "https://spiky-cause-208683.framer.app/privacy-policy.html", "https://spiky-cause-208683.framer.app/disclaimer", "https://spiky-cause-208683.framer.app/disclaimer.html"];
     var currentPath = "/";
     var relativeRoot = "./";
 
@@ -1554,7 +1554,7 @@ I would definitely recommend Avon for any of your legal needs.</p></div><div cla
             return url.hash;
         }
 
-        var targetPath = clean === "/" ? "index.html" : clean.substring(1) + "/index.html";
+        var targetPath = clean === "/" ? "index.html" : (/\.html$/i.test(clean) ? clean.substring(1) : clean.substring(1) + ".html");
         return relativeRoot + targetPath + (url.hash || "");
     }
     
@@ -1665,5 +1665,53 @@ I would definitely recommend Avon for any of your legal needs.</p></div><div cla
             }
         }, true);
     });
+})();
+</script><script>
+/* Keep nav/button links working after Framer hydration re-renders the DOM. */
+(function () {
+    var MAP = [
+        ["see services", "./services.html"],
+        ["learn more", "./about.html"],
+        ["request consultation", "./contact.html"],
+        ["about", "./about.html"],
+        ["services", "./services.html"],
+        ["contact", "./contact.html"],
+        ["home", "./index.html"]
+    ];
+    function fix() {
+        var links = document.querySelectorAll("a");
+        for (var i = 0; i < links.length; i++) {
+            var a = links[i];
+            var href = a.getAttribute("href");
+            if (href && href.indexOf("javascript:") !== 0 && href !== "#" && href !== "") continue;
+            var label = (a.textContent || "").trim().toLowerCase();
+            for (var j = 0; j < MAP.length; j++) {
+                if (label.indexOf(MAP[j][0]) === 0) {
+                    a.setAttribute("href", MAP[j][1]);
+                    a.style.cursor = "pointer";
+                    break;
+                }
+            }
+        }
+    }
+    fix();
+    document.addEventListener("DOMContentLoaded", fix);
+    window.addEventListener("load", fix);
+    var tries = 0;
+    var t = setInterval(function () { fix(); if (++tries > 30) clearInterval(t); }, 500);
+    if (window.MutationObserver) {
+        new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    }
+    /* Framer's router intercepts clicks on capture; beat it and navigate directly. */
+    document.addEventListener("click", function (e) {
+        var a = e.target && e.target.closest ? e.target.closest("a") : null;
+        if (!a) return;
+        var href = a.getAttribute("href") || "";
+        if (/^\.\/(index|about|services|contact|family-law|wills-estates|commercial-law|property-conveyancing|litigation-dispute-resolution|notary-public|privacy-policy|disclaimer)\.html$/.test(href)) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            window.location.href = href;
+        }
+    }, true);
 })();
 </script></body></html>
